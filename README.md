@@ -7,13 +7,14 @@
   - [Prerequisites](#prerequisites)
   - [Installation Steps](#installation-steps)
   - [Building for Production](#building-for-production)
+  - [Running the Checks](#running-the-checks)
 - [How to use the project?](#how-to-use-the-project)
   - [Getting Started](#getting-started)
 - [Demo](#demo)
 
 ## Overview
 
-Ostentans (Latin for showing off) is a TypeScript-based frontend application for the Ostentans Resume Creator system. This system is a comprehensive resume management platform that allows users to create, manage, and geneerate professional PDF resumes.
+Ostentans (Latin for showing off) is a TypeScript-based frontend application for the Ostentans Resume Creator system. This system is a comprehensive resume management platform that allows users to create, manage, and generate professional PDF resumes.
 
 This project serves as part of the portfolio of evidence for the 1Nebula Software Developer Internship program.
 
@@ -22,7 +23,7 @@ This project serves as part of the portfolio of evidence for the 1Nebula Softwar
 **Ostentans** (Latin for "showing off") is a full-stack resume management system consisting of:
 
 - **This Frontend project**: A React/TypeScript web application providing the user interface using Fluent UI React components
-- **Backend API**: A C# .NET 8.0 Web API ([repository](https://github.com/CameronHN/1neb-internship-poe)) handling data management and PDF generation
+- **Backend API**: A C# .NET 10 Web API ([repository](https://github.com/CameronHN/1neb-internship-poe)) handling data management and PDF generation
 
 The system enables users to:
 
@@ -33,7 +34,7 @@ The system enables users to:
 
 ### Prerequisites
 
-- **Node.js** [(v22 or higher)](https://nodejs.org/en/download)
+- **Node.js** [(v22.13 or higher)](https://nodejs.org/en/download)
 - **npm**
 
 ```bash
@@ -41,7 +42,7 @@ The system enables users to:
 npm install -g npm
 ```
 
-- **Backend API** running (see [backend setup instructions](https://github.com/CameronHN/1neb-internship-poe#configuration--setup))
+- **Backend API** running (see [backend setup instructions](https://github.com/CameronHN/1neb-internship-poe#configuration-and-setup))
 
 ### Installation Steps
 
@@ -74,13 +75,23 @@ npm install -g npm
 npm run build
 ```
 
+### Running the Checks
+
+CI runs these on every pull request and push to `main`:
+
+```bash
+npm run lint   # ESLint
+npm test       # Vitest unit tests
+npm run build  # type check and production build
+```
+
 ## How to use the project?
 
 ### Getting Started
 
 1. **Register/Login**
    - Create a new account or log in with existing credentials
-   - Access the main dashboard after authentication
+   - You land on the resume builder after logging in or registering
 
 2. **Add Resume Content**
    - **Work Experience**: Add job titles, companies, dates, and responsibilities
@@ -92,15 +103,17 @@ npm run build
    - **Title**: Add resume titles/headings
 
 3. **Build Your Resume**
-   - Use the resume builder interface
-   - Select from available templates
-   - Organize and structure your information
+   - In the resume builder, select the items to include from each section
+   - A resume can have up to 20 items, with at most 1 title, 1 summary, 2 links and 3 education entries
+   - Resumes use the classic template
 
 4. **Generate and Export**
    - Generate PDF version of your resume
    - Save multiple resume versions
    - Download and share your professional resume
 
-# Demo
+## Demo
 
-See link to Google Drive videos: [Link](https://drive.google.com/drive/folders/1aKkn_Z36sXa2WrnIc-Uq9tExM1R_PW_1?usp=sharing)
+Try the app without an account on the Demo page (`http://localhost:5173/demo`, with the backend running): fill in the form and download a PDF resume. The backend limits how often each visitor can use it.
+
+Video walkthroughs are on Google Drive: [Link](https://drive.google.com/drive/folders/1aKkn_Z36sXa2WrnIc-Uq9tExM1R_PW_1?usp=sharing)

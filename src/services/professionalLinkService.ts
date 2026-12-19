@@ -32,7 +32,7 @@ class ProfessionalLinkService {
 
     /**
      * Add multiple professional links entries
-     * @param professionalLinks Array of professional links URLs to add
+     * @param professionalLinks Links to add, each with its URL and link type
      * @returns Promise<void>
      */
     async addProfessionalLink(professionalLinks: AddProfessionalLink[]): Promise<void> {
@@ -40,7 +40,7 @@ class ProfessionalLinkService {
             throw new Error("No professional links URLs provided");
         }
 
-        // Transform the URLs into the expected format
+        // Send only the fields the API expects
         const professionalLinkData = professionalLinks.map(link => ({
             linkType: link.linkType, link: link.link
         }));

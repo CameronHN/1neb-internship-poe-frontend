@@ -29,8 +29,9 @@ export interface SectionConfig {
   layout: { kind: "grid" | "stack"; gap: string; bordered: boolean };
 }
 
-// Display order on the page. Add routes are plural and update routes singular;
-// both match the routes registered in App.tsx.
+// One entry per builder section, looked up by key (SECTION_BY_KEY). ResumeBuilderPage
+// places each section itself, so this order does not change the page. Add routes are
+// plural and update routes singular; both match the routes registered in App.tsx.
 export const SECTIONS: SectionConfig[] = [
   {
     key: "socials",

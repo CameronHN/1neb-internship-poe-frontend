@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Ostentans Resume Creator frontend (portfolio-of-evidence project for the 1Nebula internship). A React 18 + TypeScript + Vite SPA using Fluent UI React components. It talks to a separate C# .NET 8 Web API (repo: `CameronHN/1neb-internship-poe`) that stores resume data and generates PDFs. The backend must be running for anything beyond static pages.
+Ostentans Resume Creator frontend (portfolio-of-evidence project for the 1Nebula internship). A React 18 + TypeScript + Vite SPA using Fluent UI React components. It talks to a separate C# .NET 10 Web API (repo: `CameronHN/1neb-internship-poe`) that stores resume data and generates PDFs. The backend must be running for anything beyond static pages.
 
 ## Commands
 
@@ -16,6 +16,12 @@ Run from the repo root:
 - `npm run lint`: ESLint (flat config, typescript-eslint + react-hooks + react-refresh)
 - `npm test`: Vitest unit tests (`vitest run`; `npm run test:watch` to watch). Tests sit next to the helpers as `src/helpers/<name>.test.ts` and run in Node, so they cover plain functions, not components. CI runs them after lint.
 - `npm run preview`
+
+## CI
+
+- `.github/workflows/ci.yml` runs `npm ci`, lint, tests and build on every pull request and push to `main`.
+- `.github/workflows/vulnerability-scan.yml` runs `npm audit` on `package-lock.json` every four hours, and on demand, through `.github/scripts/find-vulnerable-packages.sh`. It keeps one open issue labelled `security` up to date with the findings and closes it when a scan comes back clean.
+- `.github/dependabot.yml` opens monthly grouped minor and patch updates for npm and GitHub Actions. Its comments explain the packages it holds back (React majors, TypeScript 7).
 
 ## Architecture
 
@@ -36,8 +42,15 @@ Run from the repo root:
 
 When adding or changing an entity, update all four layers and the routes in `App.tsx`.
 
-**Resume builder (`pages/Builder/ResumeBuilderPage.tsx`, ~1500 lines).** Loads everything via `resumeApiService.getUserResumeDetails()`, lets the user select items per section, then POSTs a `ResumeSelectionRequest` (IDs per section) to `/Resume/get-resume`, which returns the PDF as a `Blob`. It can also save a selection through `savedResumeService` (`/SavedResume/*`). The UI warns above 20 selected items (a recommendation, not enforced). The `order` fields in the selection request are placeholders: hardcoded to 0 or 2 with a TODO, because ordering is not implemented in the UI. A saved resume holds at most 20 responsibilities per experience, which `useSaveResume` checks before sending, and 50 saved resumes per user, which the API enforces.
+**Resume builder (`pages/Builder/ResumeBuilderPage.tsx`).** A short page that composes hooks and section components:
+
+- `hooks/useResumeData` loads everything via `resumeApiService.getUserResumeDetails()`, and `hooks/useResumeSelection` holds the ids of the selected items.
+- Each section is a `components/ResumeBuilder/BuilderSection`, configured by its entry in `SECTIONS` (`constants/resumeBuilderConstants.ts`: title, add and update routes, delete label and delete call). The page places each section itself, so the order in `SECTIONS` does not change the page.
+- `hooks/useGenerateResume` POSTs a `ResumeSelectionRequest` (IDs per section, built by `buildResumeSelectionRequest` in `helpers/resumeSelectionHelpers.ts`) to `/Resume/get-resume` and downloads the returned PDF as `resume.pdf`.
+- `hooks/useSaveResume` saves the selection as a snapshot through `savedResumeService` (`/SavedResume/*`), always with the `classic` template, and `hooks/useSectionDelete` deletes items and refetches.
+
+Generate is disabled unless the selection is within limits (`canGenerate`): at most 20 items in total (`MAX_SELECTED_ITEMS`) and the per-section `SELECTION_LIMITS` (2 links, 1 title, 1 summary, 3 education entries). The `order` fields in the selection request are placeholders: hardcoded to 0 or 2 with a TODO, because ordering is not implemented in the UI. A saved resume holds at most 20 responsibilities per experience, which `useSaveResume` checks before sending, and 50 saved resumes per user, which the API enforces.
 
 **Demo page (`pages/Demo/DemoPage.tsx`).** The unauthenticated `/demo` POSTs a `ResumeData` (`types/demoTypes.ts`) built by `buildDemoRequest` (`helpers/demoRequest.ts`) to `/Resume/create-pdf`. The API enforces the demo quota per client IP and answers 429 with a `Retry-After` header; the page stores that as `demoBlockedUntil` (`helpers/demoQuota.ts`) and disables the button until it passes. The local `demoUsageCount` is display only, because clearing site data resets it. The API accepts no more than the page's fixed rows (4 skills, 2 links, 2 experiences with 2 responsibilities, 2 education, 2 certifications, under 32 KB), so adding rows needs a matching change to `DemoResumeLimits` in the backend. Links go through `normaliseLink` (`helpers/linkHelpers.ts`) because the PDF only makes absolute `http(s)` links clickable.
 
-**Styling.** Shared style objects live in `src/styles/constants/*.ts` and are applied as inline `style` props; global CSS is in `src/styles/index.css` and `form.css`.
+**Styling.** Shared style objects live in `src/styles/constants/*.ts` and are applied as inline `style` props. The only stylesheets that load are `src/App.css` (Google Fonts, `body` and `#root`, the `.light-theme` and `.dark-theme` classes, and the title font classes; imported by `HomePage` and `StyledTitle`) and `src/styles/form.css` (imported by `LoginForm`); Vite bundles both for every page.
