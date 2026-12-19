@@ -60,13 +60,29 @@ export const getResponsibilityLimitError = (
     : null;
 };
 
+// Why a limit disables Generate, or null when none does. An empty selection also disables it,
+// but is not reported: the button's "(0 selected)" label already says why.
+export const getGenerateBlockedReason = (
+  selectedIds: Set<string>,
+  resumeData: UserResumeDetailsResponse | null
+): string | null => {
+  const excess = selectedIds.size - MAX_SELECTED_ITEMS;
+  if (excess > 0) {
+    return (
+      `A resume can have at most ${MAX_SELECTED_ITEMS} items. ` +
+      `Deselect ${excess} ${excess === 1 ? "item" : "items"} to generate it.`
+    );
+  }
+
+  return getSelectionLimitError(selectedIds, resumeData);
+};
+
 export const canGenerate = (
   selectedIds: Set<string>,
   resumeData: UserResumeDetailsResponse | null
 ) =>
   selectedIds.size > 0 &&
-  selectedIds.size <= MAX_SELECTED_ITEMS &&
-  getSelectionLimitError(selectedIds, resumeData) === null;
+  getGenerateBlockedReason(selectedIds, resumeData) === null;
 
 export const buildResumeSelectionRequest = (
   selectedIds: Set<string>,
