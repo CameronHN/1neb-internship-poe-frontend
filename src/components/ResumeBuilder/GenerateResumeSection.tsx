@@ -1,6 +1,7 @@
 import { Button, MessageBar, Spinner, Tooltip } from "@fluentui/react-components";
 import { QuestionCircle12Regular } from "@fluentui/react-icons";
 import type { BuilderMessage } from "../../hooks/useGenerateResume";
+import { MAX_SELECTED_ITEMS } from "../../constants/resumeBuilderConstants";
 import {
   generateButtonStyle,
   centeredSectionStyle,
@@ -47,7 +48,7 @@ export const GenerateResumeSection = ({
           <>
             Generate Resume ({selectedCount} selected){" "}
             <Tooltip
-              content="It's recommended to select up to 20 items for an optimal resume length."
+              content={`A resume can have up to ${MAX_SELECTED_ITEMS} items, to keep it a sensible length.`}
               relationship="description"
               positioning={"above-start"}
             >

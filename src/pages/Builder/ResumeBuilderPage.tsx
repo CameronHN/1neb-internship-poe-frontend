@@ -9,7 +9,10 @@ import {
   SECTION_BY_KEY,
   type SectionKey,
 } from "../../constants/resumeBuilderConstants";
-import { canGenerate } from "../../helpers/resumeSelectionHelpers";
+import {
+  canGenerate,
+  getGenerateBlockedReason,
+} from "../../helpers/resumeSelectionHelpers";
 import { BasicInfoCard } from "../../components/ResumeBuilder/BasicInfoCard";
 import { BuilderSection } from "../../components/ResumeBuilder/BuilderSection";
 import { GenerateResumeSection } from "../../components/ResumeBuilder/GenerateResumeSection";
@@ -66,6 +69,9 @@ export const ResumeBuilderPage = () => {
       </div>
     );
   }
+
+  // A disabled button can't be clicked, so say which limit disables Generate.
+  const blockedReason = getGenerateBlockedReason(selection.selectedIds, resumeData);
 
   // Props shared by every section card.
   const sectionProps = (key: SectionKey) => ({
@@ -159,7 +165,7 @@ export const ResumeBuilderPage = () => {
       )}
 
       <GenerateResumeSection
-        message={generate.message}
+        message={blockedReason ? { text: blockedReason, intent: "warning" } : generate.message}
         selectedCount={selection.selectedIds.size}
         isGenerating={generate.isGenerating}
         disabled={generate.isGenerating || !canGenerate(selection.selectedIds, resumeData)}
