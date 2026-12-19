@@ -12,8 +12,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fluentui/react-components": "^9.74.9",
-    "@fluentui/react-icons": "^2.0.343",
+    "@fluentui/react-components": "^9.75.3",
+    "@fluentui/react-icons": "^2.0.348",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.4"
@@ -22,14 +22,14 @@
     "@eslint/js": "^10.0.1",
     "@types/react": "^18.3.23",
     "@types/react-dom": "^18.3.7",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.12.0",
     "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint-plugin-react-refresh": "^0.5.7",
-    "globals": "^17.13.0",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.0",
     "vite": "^8.3.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   }
 }
